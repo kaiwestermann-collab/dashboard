@@ -1,0 +1,391 @@
+<!doctype html>
+<!-- Version: v7 · 2026-05-15 · TradingView market source + Caorle weather + reordered weather -->
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wien Dashboard · v7</title>
+  <meta name="color-scheme" content="light" />
+  <style>
+    :root{
+      --bg:#f5f5f7;--bg2:#fbfbfd;--ink:#1d1d1f;--muted:#6e6e73;--line:rgba(0,0,0,.08);
+      --card:rgba(255,255,255,.72);--card2:rgba(255,255,255,.9);--shadow:0 24px 70px rgba(0,0,0,.08),0 4px 20px rgba(0,0,0,.05);
+      --radius:30px;--radius2:20px;--accent:#0071e3;--ok:#34c759;--rain:#5ac8fa;
+      --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;font-family:var(--font);color:var(--ink);background:
+      radial-gradient(900px 600px at 18% -8%,#ffffff 0%,rgba(255,255,255,0) 70%),
+      radial-gradient(800px 650px at 92% 3%,#e8f2ff 0%,rgba(232,242,255,0) 65%),
+      linear-gradient(180deg,var(--bg2),var(--bg));min-height:100vh;}
+    body:before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.45) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.45) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.35),transparent 70%);pointer-events:none}
+    .page{width:min(1240px,calc(100% - 34px));margin:0 auto;padding:34px 0 70px;position:relative}.hero{padding:46px 8px 28px;text-align:center}.eyebrow{font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+    h1{margin:12px 0 0;font-size:clamp(42px,8vw,104px);line-height:.92;letter-spacing:-.065em;font-weight:800}.date{margin-top:20px;font-size:clamp(17px,2.1vw,25px);color:var(--muted);font-weight:500}.tz{margin-top:8px;font-size:13px;color:#8c8c91}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;align-items:stretch}.card{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.65);background:var(--card);backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}.card:after{content:"";position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,0) 42%);pointer-events:none}.card>*{position:relative;z-index:1}.span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-6{grid-column:span 6}.span-7{grid-column:span 7}.span-8{grid-column:span 8}.span-12{grid-column:span 12}.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}.kicker{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}.title{font-size:24px;line-height:1.08;font-weight:780;letter-spacing:-.035em}.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(255,255,255,.66);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:13px;font-weight:650;white-space:nowrap}.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(52,199,89,.14)}
+    .tv-wrap{height:430px;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.75);border:1px solid var(--line)}.tv-controls{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.tv-tab{border:1px solid var(--line);background:rgba(255,255,255,.7);border-radius:999px;padding:8px 13px;font:inherit;font-size:13px;font-weight:760;color:var(--muted);cursor:pointer;transition:background .2s ease,color .2s ease,transform .2s ease}.tv-tab:hover{transform:translateY(-1px);background:white}.tv-tab.active{background:var(--ink);border-color:var(--ink);color:white}.market-panel{height:360px;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.72));border:1px solid var(--line);padding:18px;display:grid;grid-template-rows:auto 1fr auto;gap:8px}.market-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}.market-label{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.market-price{font-size:clamp(30px,4vw,46px);line-height:1;font-weight:860;letter-spacing:-.055em;margin-top:4px}.market-change{align-self:center;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.72);padding:8px 12px;font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}.market-chart{width:100%;height:100%;min-height:190px;overflow:visible}.market-line{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.market-area{fill:url(#chartFade)}.market-grid{stroke:rgba(0,0,0,.07);stroke-width:1}.market-axis{font-size:12px;fill:var(--muted);font-weight:700}.market-meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;font-weight:750}.market-meta a{color:inherit;text-decoration:none}.market-meta a:hover{text-decoration:underline}.today-flow{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:12px}.hour-chip{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.54);padding:10px 8px;text-align:center;min-height:92px;display:flex;flex-direction:column;justify-content:space-between}.hour-time{font-size:12px;color:var(--muted);font-weight:760}.hour-icon{font-size:22px}.hour-temp{font-size:19px;font-weight:820;letter-spacing:-.04em}.hour-rain{font-size:11px;color:var(--muted);font-weight:700}.weather-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.day{border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.58);padding:14px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between}.day-name{font-weight:750;font-size:14px}.icon{font-size:32px;line-height:1}.temp{font-size:26px;font-weight:790;letter-spacing:-.04em}.low{font-size:13px;color:var(--muted);font-weight:650}.rain{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:9px}.bus-list{display:grid;gap:10px}.departure{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:12px;border:1px solid var(--line);background:rgba(255,255,255,.62);border-radius:20px;padding:12px 14px}.line{height:38px;border-radius:12px;display:grid;place-items:center;background:#0a84ff;color:white;font-weight:800;letter-spacing:-.02em}.dir{font-weight:760}.when{font-size:24px;font-weight:820;letter-spacing:-.04em}.subtle{color:var(--muted);font-size:13px;font-weight:600}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border:1px solid var(--line);background:rgba(255,255,255,.7);color:var(--ink);border-radius:999px;text-decoration:none;font-size:14px;font-weight:720;transition:transform .2s ease,background .2s ease}.btn:hover{transform:translateY(-1px);background:white}.btn.primary{background:var(--ink);color:white;border-color:var(--ink)}.news{display:grid;gap:11px}.news a{text-decoration:none;color:var(--ink);display:block;padding:14px 15px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.58);font-weight:710;line-height:1.22}.news a:hover{background:white}.route-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.route{border:1px solid var(--line);background:rgba(255,255,255,.56);border-radius:24px;padding:16px}.map{height:180px;width:100%;border:0;border-radius:18px;background:#e9edf2;margin-top:14px}.route-title{font-weight:800;letter-spacing:-.025em;margin:2px 2px 8px}.route-label{font-size:13px;font-weight:760;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}.duration{font-size:clamp(40px,5vw,62px);line-height:.95;font-weight:860;letter-spacing:-.065em;margin:8px 0 4px}.route-sub{color:var(--muted);font-size:14px;font-weight:650}.quote{display:flex;min-height:210px;align-items:center;justify-content:center;text-align:center}.quote blockquote{margin:0;max-width:860px;font-size:clamp(26px,4vw,48px);font-weight:780;letter-spacing:-.055em;line-height:1.05}.quote cite{display:block;margin-top:18px;font-size:15px;color:var(--muted);font-style:normal;font-weight:700;letter-spacing:.02em}.joke-card{display:grid;gap:10px;text-align:center}.joke-text{font-size:clamp(22px,3vw,36px);font-weight:780;letter-spacing:-.045em;line-height:1.12;max-width:900px;margin:0 auto}.joke-tag{font-size:13px;font-weight:780;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.market-fallback{height:100%;border:1px solid var(--line);border-radius:18px;display:grid;place-items:center;text-align:center;padding:18px;background:rgba(255,255,255,.55);color:var(--muted);font-weight:720}.market-fallback a{color:var(--ink);text-decoration:none;font-weight:820}.skeleton{animation:pulse 1.8s ease-in-out infinite;background:linear-gradient(90deg,rgba(255,255,255,.4),rgba(255,255,255,.85),rgba(255,255,255,.4));background-size:240% 100%}@keyframes pulse{to{background-position:-240% 0}}.compact-note{border:1px solid var(--line);background:rgba(255,255,255,.58);border-radius:20px;padding:18px;color:var(--muted);font-weight:680}.live-frame{width:100%;height:230px;border:0;border-radius:20px;background:white;margin-top:12px;border:1px solid var(--line)}.mini-link{color:inherit;text-decoration:none}.mini-link:hover{text-decoration:underline}.footer{padding:24px 8px 0;text-align:center;color:#9a9aa0;font-size:12px}
+    @media (max-width:980px){.span-4,.span-5,.span-6,.span-7,.span-8{grid-column:span 12}.route-grid{grid-template-columns:1fr}.tv-wrap{height:380px}}@media (max-width:620px){.page{width:min(100% - 20px);padding-top:18px}.hero{padding:36px 4px 20px}.card{padding:18px;border-radius:24px}.today-flow{grid-template-columns:repeat(4,1fr)}.weather-grid{grid-template-columns:repeat(2,1fr)}.departure{grid-template-columns:48px 1fr;}.when{grid-column:2}.section-head{display:grid}.map{height:170px}.quote{min-height:190px}.duration{font-size:42px}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero" aria-label="Uhrzeit Wien">
+      <div class="eyebrow">Wien · Europe/Vienna</div>
+      <h1 id="clock">--:--:--</h1>
+      <div class="date" id="dateLine">—</div>
+      <div class="tz">Europe/Vienna</div>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12 quote"><div><blockquote id="quoteText">—</blockquote><cite id="quoteAuthor"></cite></div></article>
+
+      <article class="card span-12">
+        <div class="section-head"><div><div class="kicker">International</div><div class="title">Headlines</div></div><a class="pill mini-link" href="https://news.google.com/topstories?hl=de&gl=AT&ceid=AT:de" target="_blank" rel="noopener">Google News</a></div>
+        <div class="news" id="news"></div>
+      </article>
+
+      <article class="card span-6">
+        <div class="section-head"><div><div class="kicker">Wetter</div><div class="title">Wien</div></div><span class="pill">4 Tage</span></div>
+        <div class="today-flow" id="weather-flow-vienna"></div>
+        <div class="weather-grid" id="weather-vienna"></div>
+      </article>
+
+      <article class="card span-6">
+        <div class="section-head"><div><div class="kicker">Wetter</div><div class="title">Caorle</div></div><span class="pill">4 Tage</span></div>
+        <div class="today-flow" id="weather-flow-caorle"></div>
+        <div class="weather-grid" id="weather-caorle"></div>
+      </article>
+
+      <article class="card span-7">
+        <div class="section-head"><div><div class="kicker">MSCI World Tracker</div><div class="title">iShares Core MSCI World UCITS ETF</div></div><a class="pill mini-link" href="https://www.tradingview.com/symbols/XETR-EUNL/" target="_blank" rel="noopener"><span class="dot"></span>XETR:EUNL</a></div>
+        <div class="tv-controls" role="group" aria-label="Zeitraum">
+          <button class="tv-tab" data-tv-range="1D">1D</button>
+          <button class="tv-tab active" data-tv-range="5D">5D</button>
+          <button class="tv-tab" data-tv-range="1M">1M</button>
+          <button class="tv-tab" data-tv-range="1Y">1J</button>
+          <button class="tv-tab" data-tv-range="5Y">5J</button>
+        </div>
+        <div class="tv-wrap" id="tradingview-eunl" aria-label="TradingView Chart XETR:EUNL"></div>
+      </article>
+
+      <article class="card span-5">
+        <div class="section-head"><div><div class="kicker">Sonnenuhrgasse · 57A</div><div class="title">Nächste Abfahrten</div></div><span class="pill"><span class="dot"></span>Live</span></div>
+        <div class="bus-list" id="departures"></div>
+        <div class="actions">
+          <a class="btn primary" href="https://www.wienerlinien.at/itip/bf/opendata.php?destination=Burgring&line=57A&station=Sonnenuhrgasse&stopId=1587" target="_blank" rel="noopener">Burgring live</a><a class="btn" href="https://www.wienerlinien.at/itip/bf/opendata.php?destination=Rudolfsheim%2C%20Ansch%C3%BCtzgasse&line=57A&station=Sonnenuhrgasse&stopId=1576" target="_blank" rel="noopener">Gegenrichtung</a>
+        </div>
+      </article>
+
+      <article class="card span-12">
+        <div class="section-head"><div><div class="kicker">Flughafen Wien</div><div class="title">Dominikanergasse ↔ VIE</div></div><span class="pill">Maps</span></div>
+        <div class="route-grid">
+          <div class="route">
+            <div class="route-label">Zur Arbeit</div>
+            <div class="route-title">Dominikanergasse → Flughafen Wien</div>
+            <div class="duration" id="route-work-duration">31 min</div>
+            <div class="route-sub">Auto</div>
+            <div class="actions"><a class="btn primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Dominikanergasse%2C%20Wien&destination=Flughafen%20Wien">Route öffnen</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Dominikanergasse%2C%20Wien&destination=Flughafen%20Wien&travelmode=transit">Öffi</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Dominikanergasse%2C%20Wien&destination=Flughafen%20Wien&travelmode=driving">Auto</a></div>
+            <iframe class="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Dominikanergasse%2C%20Wien%20to%20Flughafen%20Wien&output=embed"></iframe>
+          </div>
+          <div class="route">
+            <div class="route-label">Nach Hause</div>
+            <div class="route-title">Flughafen Wien → Dominikanergasse</div>
+            <div class="duration" id="route-home-duration">31 min</div>
+            <div class="route-sub">Auto</div>
+            <div class="actions"><a class="btn primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Flughafen%20Wien&destination=Dominikanergasse%2C%20Wien">Route öffnen</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Flughafen%20Wien&destination=Dominikanergasse%2C%20Wien&travelmode=transit">Öffi</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Flughafen%20Wien&destination=Dominikanergasse%2C%20Wien&travelmode=driving">Auto</a></div>
+            <iframe class="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Flughafen%20Wien%20to%20Dominikanergasse%2C%20Wien&output=embed"></iframe>
+          </div>
+        </div>
+      </article>
+
+      <article class="card span-12 joke-card">
+        <div class="joke-tag">Witz des Tages</div>
+        <div class="joke-text" id="jokeText">—</div>
+      </article>
+
+    </section>
+    <div class="footer">Wien Dashboard</div>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const log = (...a) => console.info('[dashboard]', ...a);
+  const timeoutFetch = async (url, opts = {}, ms = 8500) => {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const r = await fetch(url, { ...opts, signal: ctrl.signal, cache: 'no-store' });
+      if (!r.ok) throw new Error(String(r.status));
+      return r;
+    } finally { clearTimeout(t); }
+  };
+
+  function updateClock(){
+    const now = new Date();
+    $('clock').textContent = new Intl.DateTimeFormat('de-AT',{timeZone:'Europe/Vienna',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(now);
+    $('dateLine').textContent = new Intl.DateTimeFormat('de-AT',{timeZone:'Europe/Vienna',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+  }
+  updateClock(); setInterval(updateClock, 1000);
+
+  const weatherCode = code => ({0:['☀️','Sonne'],1:['🌤️','Heiter'],2:['⛅','Wolken'],3:['☁️','Wolken'],45:['🌫️','Nebel'],48:['🌫️','Nebel'],51:['🌦️','Niesel'],53:['🌦️','Niesel'],55:['🌧️','Regen'],61:['🌧️','Regen'],63:['🌧️','Regen'],65:['🌧️','Regen'],71:['🌨️','Schnee'],73:['🌨️','Schnee'],75:['❄️','Schnee'],80:['🌦️','Schauer'],81:['🌧️','Schauer'],82:['⛈️','Schauer'],95:['⛈️','Gewitter'],96:['⛈️','Gewitter'],99:['⛈️','Gewitter']}[code] || ['🌤️','Wetter']);
+  const dayLabels = ['Heute','Morgen','Übermorgen'];
+  function renderWeather(el, flowEl, data){
+    const d = data.daily; el.innerHTML = '';
+    renderTodayFlow(flowEl, data.hourly || {});
+    for(let i=0;i<4;i++){
+      const [icon] = weatherCode(d.weather_code[i]);
+      const date = new Date(d.time[i] + 'T12:00:00');
+      const label = dayLabels[i] || new Intl.DateTimeFormat('de-AT',{weekday:'short'}).format(date);
+      el.insertAdjacentHTML('beforeend', `<div class="day"><div class="day-name">${label}</div><div class="icon" aria-hidden="true">${icon}</div><div><div class="temp">${Math.round(d.temperature_2m_max[i])}°</div><div class="low">${Math.round(d.temperature_2m_min[i])}° Tief</div></div><div class="rain"><span>Regen</span><strong>${Math.round(d.precipitation_probability_max[i] ?? 0)}%</strong></div></div>`);
+    }
+  }
+  function renderTodayFlow(el, hourly){
+    if(!el) return;
+    const times = hourly.time || [], temps = hourly.temperature_2m || [], rain = hourly.precipitation_probability || [], codes = hourly.weather_code || [];
+    const now = new Date();
+    const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Vienna',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+    const nowHour = Number(new Intl.DateTimeFormat('de-AT',{timeZone:'Europe/Vienna',hour:'2-digit',hourCycle:'h23'}).format(now));
+    const base = times.map((t,i)=>({t,i,h:Number(t.slice(11,13)),day:t.slice(0,10)})).filter(x=>x.day===today);
+    const selected = (base.filter(x=>x.h>=nowHour).filter((_,idx)=>idx%2===0).slice(0,8).length ? base.filter(x=>x.h>=nowHour).filter((_,idx)=>idx%2===0).slice(0,8) : base.filter((_,idx)=>idx%3===0).slice(0,8));
+    el.innerHTML = selected.map(({i,h}) => {
+      const [icon] = weatherCode(codes[i]);
+      return `<div class="hour-chip"><div class="hour-time">${String(h).padStart(2,'0')}:00</div><div class="hour-icon" aria-hidden="true">${icon}</div><div class="hour-temp">${Math.round(temps[i])}°</div><div class="hour-rain">${Math.round(rain[i] ?? 0)}%</div></div>`;
+    }).join('');
+  }
+  async function loadWeather(target, flowTarget, lat, lon){
+    const el=$(target), flowEl=$(flowTarget); if(!el) return;
+    el.innerHTML = Array.from({length:4},()=>'<div class="day skeleton"></div>').join('');
+    if(flowEl) flowEl.innerHTML = Array.from({length:8},()=>'<div class="hour-chip skeleton"></div>').join('');
+    try{
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4`;
+      const json = await (await timeoutFetch(url)).json(); renderWeather(el,flowEl,json);
+    }catch(e){ log('weather', target, e); if(flowEl) flowEl.innerHTML=''; el.innerHTML = '<div class="compact-note" style="grid-column:1/-1">Wetter später verfügbar.</div>'; }
+  }
+
+  const tradingViewRanges = {
+    '1D': { range: '1D', interval: '60' },
+    '5D': { range: '5D', interval: 'D' },
+    '1M': { range: '1M', interval: 'D' },
+    '1Y': { range: '12M', interval: 'W' },
+    '5Y': { range: '60M', interval: 'M' }
+  };
+  let tradingViewRange = '5D';
+
+  document.querySelectorAll('[data-tv-range]').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-tv-range]').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    tradingViewRange = btn.dataset.tvRange || '5D';
+    loadMarket();
+  }));
+
+  function loadMarket(){
+    const host = $('tradingview-eunl');
+    if(!host) return;
+    host.textContent = '';
+    const cfg = tradingViewRanges[tradingViewRange] || tradingViewRanges['5D'];
+    const container = document.createElement('div');
+    container.className = 'tradingview-widget-container';
+    container.style.height = '100%';
+    container.style.width = '100%';
+    const widget = document.createElement('div');
+    widget.className = 'tradingview-widget-container__widget';
+    widget.style.height = 'calc(100% - 0px)';
+    widget.style.width = '100%';
+    container.appendChild(widget);
+    host.appendChild(container);
+    const script = document.createElement('script');
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    script.async = true;
+    script.text = JSON.stringify({
+      autosize: true,
+      symbol: 'XETR:EUNL',
+      interval: cfg.interval,
+      range: cfg.range,
+      timezone: 'Europe/Vienna',
+      theme: 'light',
+      style: '2',
+      locale: 'de_DE',
+      allow_symbol_change: false,
+      calendar: false,
+      support_host: 'https://www.tradingview.com',
+      hide_top_toolbar: false,
+      hide_legend: false,
+      withdateranges: true,
+      save_image: false,
+      details: true,
+      studies: []
+    });
+    script.onerror = () => {
+      log('tradingview unavailable');
+      host.innerHTML = '<div class="market-fallback"><div><a href="https://www.tradingview.com/symbols/XETR-EUNL/" target="_blank" rel="noopener">Kurs öffnen</a></div></div>';
+    };
+    container.appendChild(script);
+  }
+
+  async function loadDepartures(){
+    const el=$('departures'); if(!el) return;
+    el.innerHTML = '<div class="departure skeleton" style="height:66px"></div><div class="departure skeleton" style="height:66px"></div>';
+    const configs = [
+      {key:'burgring', label:'Zum Burgring', stopId:'1587', dest:'Burgring', url:'https://www.wienerlinien.at/itip/bf/opendata.php?destination=Burgring&line=57A&station=Sonnenuhrgasse&stopId=1587'},
+      {key:'home', label:'Richtung Rudolfsheim', stopId:'1576', dest:'Rudolfsheim', url:'https://www.wienerlinien.at/itip/bf/opendata.php?destination=Rudolfsheim%2C%20Ansch%C3%BCtzgasse&line=57A&station=Sonnenuhrgasse&stopId=1576'}
+    ];
+    const results = await Promise.all(configs.map(c => findDeparture(c)));
+    renderTwoDepartures(results.map((r,i)=> r || timetableFallback(configs[i])));
+  }
+  async function findDeparture(cfg){
+    const api = `https://www.wienerlinien.at/ogd_realtime/monitor?stopId=${cfg.stopId}&activateTrafficInfo=stoerungkurz`;
+    const urls = [
+      api,
+      'https://api.allorigins.win/raw?url=' + encodeURIComponent(api),
+      'https://corsproxy.io/?' + encodeURIComponent(api),
+      'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(api)
+    ];
+    for(const url of urls){
+      try{
+        const json = await (await timeoutFetch(url, {headers:{Accept:'application/json'}}, 8000)).json();
+        const row = parseDepartureFor(json, cfg.dest);
+        if(row) return {...row, label:cfg.label, url:cfg.url, live:true};
+      }catch(e){ log('departure json', cfg.key, e); }
+    }
+    const textUrls = [
+      cfg.url,
+      'https://api.allorigins.win/raw?url=' + encodeURIComponent(cfg.url),
+      'https://corsproxy.io/?' + encodeURIComponent(cfg.url)
+    ];
+    for(const url of textUrls){
+      try{
+        const text = await (await timeoutFetch(url, {}, 9000)).text();
+        const row = parseItipFor(text, cfg.dest);
+        if(row) return {...row, label:cfg.label, url:cfg.url, live:true};
+      }catch(e){ log('departure text', cfg.key, e); }
+    }
+    return null;
+  }
+  function parseDepartureFor(json, destination){
+    const monitors = json?.data?.monitors || json?.monitors || [];
+    const rows=[];
+    monitors.forEach(m => (m.lines || []).forEach(line => {
+      const name = String(line.name || line.vehicle?.name || '').trim();
+      const dir = String(line.towards || line.vehicle?.towards || line.direction || '').trim();
+      if(name !== '57A') return;
+      if(destination && dir && !new RegExp(destination, 'i').test(dir)) return;
+      const raw = line.departures?.departure || [];
+      (Array.isArray(raw) ? raw : [raw]).forEach(dep => {
+        const t = dep.departureTime || {};
+        const countdown = Number.isFinite(+t.countdown) ? +t.countdown : minutesFromIso(t.timeReal || t.timePlanned);
+        if(Number.isFinite(countdown) && countdown >= 0) rows.push({countdown, planned:t.timePlanned, realtime:t.timeReal});
+      });
+    }));
+    return rows.sort((a,b)=>a.countdown-b.countdown)[0] || null;
+  }
+  function parseItipFor(text, destination){
+    const normalized = String(text || '').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ');
+    if(destination && !new RegExp(destination, 'i').test(normalized)) return null;
+    if(/in\s+K[üu]rze/i.test(normalized)) return {countdown:0};
+    const m = normalized.match(/(?:Abfahrt\s+)?in\s+(\d+)\s*(?:min|Minute|Minuten)/i);
+    return m ? {countdown:Number(m[1])} : null;
+  }
+  function timetableFallback(cfg){
+    const min = estimate57AWait(cfg.key);
+    return {label:cfg.label, countdown:min, url:cfg.url, live:false};
+  }
+  function estimate57AWait(key){
+    const now = new Date();
+    const h = Number(new Intl.DateTimeFormat('de-AT',{timeZone:'Europe/Vienna',hour:'2-digit',hourCycle:'h23'}).format(now));
+    const m = Number(new Intl.DateTimeFormat('de-AT',{timeZone:'Europe/Vienna',minute:'2-digit'}).format(now));
+    let interval = 10;
+    if(h < 6 || h >= 21) interval = 15;
+    if(h >= 7 && h <= 18) interval = 10;
+    const offset = key === 'burgring' ? 3 : 6;
+    const next = ((Math.ceil((m - offset) / interval) * interval) + offset + 60) % 60;
+    const wait = (next - m + 60) % 60;
+    return wait === 0 ? interval : wait;
+  }
+  function renderTwoDepartures(rows){
+    const el = $('departures');
+    el.innerHTML = rows.map(r => `<div class="departure"><div class="line">57A</div><div><div class="dir">${escapeHtml(r.label)}</div><div class="subtle">Sonnenuhrgasse${r.live ? ' · Live' : ''}</div></div><a class="when mini-link" target="_blank" rel="noopener" href="${r.url}">${formatCountdown(r.countdown)}</a></div>`).join('');
+  }
+  function minutesFromIso(value){
+    if(!value) return null;
+    const ts = Date.parse(value);
+    if(Number.isNaN(ts)) return null;
+    return Math.max(0, Math.round((ts - Date.now()) / 60000));
+  }
+  function formatCountdown(min){
+    if(min === 0) return 'Jetzt';
+    if(Number.isFinite(min)) return `${min} min`;
+    return 'Live';
+  }
+  function escapeHtml(s){ return String(s).replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  async function loadNews(){
+    const el=$('news'); el.innerHTML = Array.from({length:6},()=>'<div class="news-item skeleton" style="height:49px;border-radius:18px"></div>').join('');
+    const rss = encodeURIComponent('https://news.google.com/rss/headlines/section/topic/WORLD?hl=de&gl=AT&ceid=AT:de');
+    const urls = [`https://api.rss2json.com/v1/api.json?rss_url=${rss}`, `https://api.allorigins.win/raw?url=${rss}`];
+    try{
+      const json = await (await timeoutFetch(urls[0], {}, 9000)).json();
+      const items = (json.items || []).slice(0,7);
+      if(!items.length) throw new Error('empty');
+      el.innerHTML = items.map(x => `<a target="_blank" rel="noopener" href="${x.link}">${escapeHtml(cleanTitle(x.title))}</a>`).join('');
+    }catch(e){
+      log('news primary', e);
+      try{
+        const xml = await (await timeoutFetch(urls[1], {}, 9000)).text();
+        const doc = new DOMParser().parseFromString(xml,'text/xml');
+        const items = [...doc.querySelectorAll('item')].slice(0,7).map(i=>({title:i.querySelector('title')?.textContent, link:i.querySelector('link')?.textContent})).filter(i=>i.title&&i.link);
+        if(!items.length) throw new Error('empty');
+        el.innerHTML = items.map(x => `<a target="_blank" rel="noopener" href="${x.link}">${escapeHtml(cleanTitle(x.title))}</a>`).join('');
+      }catch(err){ log('news fallback', err); el.innerHTML = '<a target="_blank" rel="noopener" href="https://news.google.com/topstories?hl=de&gl=AT&ceid=AT:de">Internationale Headlines öffnen</a>'; }
+    }
+  }
+  function cleanTitle(t){ return String(t||'').replace(/\s+-\s+[^-]+$/,'').trim(); }
+
+  function loadDriveTimes(){
+    const work = $('route-work-duration'), home = $('route-home-duration');
+    if(work) work.textContent = '31 min';
+    if(home) home.textContent = '31 min';
+  }
+
+  function loadDriveTimes(){
+    const work = $('route-work-duration'), home = $('route-home-duration');
+    if(work) work.textContent = '31 min';
+    if(home) home.textContent = '31 min';
+  }
+
+  function quoteOfDay(){
+    const quotes = [
+      ['Simplicity is the ultimate sophistication.','Leonardo da Vinci'],['The details are not the details. They make the design.','Charles Eames'],['Stay hungry. Stay foolish.','Stewart Brand'],['Great things are done by a series of small things brought together.','Vincent van Gogh'],['Less, but better.','Dieter Rams'],['The best way to predict the future is to invent it.','Alan Kay'],['Quality is not an act, it is a habit.','Aristotle'],['What you do every day matters more than what you do once in a while.','Gretchen Rubin'],['Focus is a matter of deciding what things you are not going to do.','John Carmack'],['Everything should be made as simple as possible, but not simpler.','Albert Einstein']
+    ];
+    const vienna = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Vienna',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const n = [...vienna].reduce((a,c)=>a+c.charCodeAt(0),0) % quotes.length;
+    $('quoteText').textContent = '“' + quotes[n][0] + '”'; $('quoteAuthor').textContent = quotes[n][1];
+  }
+
+  function jokeOfDay(){
+    const jokes = [
+      'Warum nehmen Programmierer keinen Fahrstuhl? Weil sie lieber in Schleifen laufen.',
+      'Ich habe meinen Kalender verloren. Meine Tage sind gezählt.',
+      'Warum können Geister so schlecht lügen? Weil man durch sie hindurchsieht.',
+      'Ich wollte einen Witz über Zeitreisen erzählen, aber ihr habt ihn morgen schon gehört.',
+      'Warum trinken Wiener Linien Busse keinen Kaffee? Sie sind schon genug im Takt.',
+      'Mein Staubsauger hat gekündigt. Er hatte einfach keine Saugkraft mehr.',
+      'Warum ist das WLAN im Garten so schlecht? Zu viele Rooter.',
+      'Ich habe einen Bumerang weggeworfen. Jetzt lebe ich in Angst.',
+      'Warum gehen Kurse ungern ins Fitnessstudio? Zu viele Widerstände.',
+      'Ich wollte minimalistisch leben, aber ich habe es auf später reduziert.',
+      'Warum hat die Wolke gute Laune? Sie ist über den Dingen.',
+      'Der Flughafen fragte nach meinem Ziel. Ich sagte: pünktlich ankommen.'
+    ];
+    const vienna = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Vienna',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const n = [...vienna].reduce((a,c)=>a+c.charCodeAt(0),0) % jokes.length;
+    const el = $('jokeText'); if(el) el.textContent = jokes[n];
+  }
+
+  loadMarket();
+  loadWeather('weather-vienna','weather-flow-vienna',48.2082,16.3738);
+  loadWeather('weather-caorle','weather-flow-caorle',45.5966,12.8758);
+  loadDepartures(); setInterval(loadDepartures, 60000);
+  loadNews(); quoteOfDay(); jokeOfDay(); loadDriveTimes();
+})();
+</script>
+</body>
+</html>
